@@ -9,6 +9,7 @@ import { initClients } from './modules/clients';
 import { initDarkMode } from './modules/dark-mode';
 import { initCityFlip } from './modules/city-flip';
 import { initContactLinks } from './modules/contact-links';
+import { captureAcquisitionSource } from './modules/tracking';
 
 function setupLazyContactModal(): void {
   const triggers = document.querySelectorAll<HTMLElement>('[data-open-modal="contact"]');
@@ -33,6 +34,7 @@ async function safely(fn: () => void | Promise<void>): Promise<void> {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  await safely(() => { captureAcquisitionSource(); });
   await safely(() => injectSharedComponents());
   await safely(() => initDarkMode());
   await safely(() => initNavbar());

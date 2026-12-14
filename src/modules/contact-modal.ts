@@ -1,6 +1,7 @@
 import { WHATSAPP_NUMBER, getPageService } from './config';
 import { showToast } from './toast';
 import { trackContactConversion } from './analytics';
+import { getAcquisitionSource, getOrCreateRefCode, sendWebsiteLead } from './tracking';
 import {
   applyCnpjMask,
   applyCepMask,
@@ -240,11 +241,13 @@ export function initContactModal(): void {
     const missing: string[] = [];
     if (!name) missing.push(personType === 'pj' ? 'razão social' : 'nome');
 
-    if (!phone && !email) {
-      missing.push('telefone ou e-mail');
-    } else {
-      if (phone && extractDigits(phone).length < 10) missing.push('telefone válido (com DDD)');
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) missing.push('e-mail válido');
+    if (!phone) {
+      missing.push('telefone (WhatsApp)');
+    } else if (extractDigits(phone).length < 10) {
+      missing.push('telefone válido (com DDD)');
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      missing.push('e-mail válido');
     }
 
     if (!serviceType) missing.push('tipo de manejo');
@@ -270,6 +273,27 @@ export function initContactModal(): void {
 
     // Build WhatsApp message
     const pageService = getPageService();
+    const refCode = getOrCreateRefCode();
+    const notesParts = [
+      `ID: ${quoteId}`,
+      `Tipo: ${personType === 'pj' ? 'Pessoa Jurídica' : 'Pessoa Física'}`,
+      personType === 'pj' && cnpj ? `CNPJ: ${cnpj}` : '',
+      addressStr ? `Endereço: ${addressStr}` : '',
+      `Tipo de Manejo: ${serviceType}`,
+      description ? `Descrição: ${description}` : '',
+    ].filter(Boolean);
+
+    sendWebsiteLead({
+      name,
+      company_name: personType === 'pj' ? name : '',
+      email,
+      phone,
+      whatsapp: phone,
+      notes: notesParts.join(' | '),
+      ref_code: refCode,
+      source: getAcquisitionSource(),
+    });
+
     const lines: string[] = [
       '*Solicitação de Orçamento*',
       `*ID:* ${quoteId}`,

@@ -2,10 +2,6 @@
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
-  push:
-    branches: ["main"]
-
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
@@ -38,6 +34,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build
+        env:
+          VITE_CRM_SESSION_WEBHOOK_URL: ${{ secrets.VITE_CRM_SESSION_WEBHOOK_URL }}
+          VITE_CRM_LEAD_WEBHOOK_URL: ${{ secrets.VITE_CRM_LEAD_WEBHOOK_URL }}
+          VITE_CRM_API_KEY: ${{ secrets.VITE_CRM_API_KEY }}
+          VITE_WHATSAPP_NUMBER: ${{ secrets.VITE_WHATSAPP_NUMBER }}
+          VITE_WHATSAPP_DISPLAY: ${{ secrets.VITE_WHATSAPP_DISPLAY }}
         run: npm run build
       - name: Setup Pages
         uses: actions/configure-pages@v5
